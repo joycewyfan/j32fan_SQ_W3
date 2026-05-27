@@ -25,8 +25,13 @@ let winner = null; // stores "P1" or "P2" when the game ends
 // ------------------------------------------------------------
 let punchSounds = [];
 let slashSound;
+let startScreenMusic;
 let winSound;
 let bgMusic;
+let startScreenImage;
+let playScreenImage;
+let winScreenImage;
+let startScreenMusicStarted = false;
 
 // ------------------------------------------------------------
 // FIGHTER CLASS
@@ -217,7 +222,9 @@ class Fighter {
 
     // Blob body — flash white when hit, normal colour otherwise
     fill(this.hitFlash > 0 ? color(255) : this.colour);
-    noStroke();
+    // Add an outline to the blob body
+    stroke(30); // Dark stroke for contrast against backgrounds
+    strokeWeight(0.5); // Added stroke to the blobs
 
     beginShape();
     let numPoints = 48;
@@ -262,8 +269,13 @@ function preload() {
     punchSounds.push(loadSound("assets/sounds/punch_" + i + ".wav"));
   }
   slashSound = loadSound("assets/sounds/slash.mp3");
+  startScreenMusic = loadSound("assets/sounds/startscreen.mp3"); 
+  startScreenImage = loadImage("assets/images/Sunrise.png");
+  playScreenImage = loadImage("assets/images/Daytime.png");
+  winScreenImage = loadImage("assets/images/Night.png");
   winSound = loadSound("assets/sounds/victory.mp3"); // Changed the win sound to a victory sound for better theming
-  bgMusic  = loadSound("assets/sounds/background.mp3");
+  bgMusic  = loadSound("assets/sounds/background1.mp3"); // Added new background music (inspired by Dixit)
+
 }
 
 // ============================================================
@@ -311,17 +323,18 @@ function setupFighters() {
 // Switches what gets drawn based on the current game state.
 // ============================================================
 function draw() {
-  background(10);
-
   if (gameState === STATE_START) {
+    image(startScreenImage, 0, 0, width, height);
     drawStartScreen();
   } else if (gameState === STATE_FIGHT) {
+    image(playScreenImage, 0, 0, width, height);
     drawArena();
     updateAndDrawFighters();
     checkHits();
     drawHealthBars();
     drawFightHUD();
   } else if (gameState === STATE_WIN) {
+    image(winScreenImage, 0, 0, width, height);
     drawArena();
     fighter1.draw();
     fighter2.draw();
@@ -342,6 +355,7 @@ function startGame() {
   gameState = STATE_FIGHT;
   winner = null;
   setupFighters();
+  startScreenMusic.stop();
   if (!bgMusic.isPlaying()) {
     bgMusic.loop();
   }
@@ -355,6 +369,7 @@ function startGame() {
 function endGame(winnerLabel) {
   gameState = STATE_WIN;
   winner = winnerLabel;
+  startScreenMusic.stop();
   bgMusic.stop();
   winSound.play();
 }
@@ -368,6 +383,10 @@ function endGame(winnerLabel) {
 // Displayed before the game begins.
 // ------------------------------------------------------------
 function drawStartScreen() {
+  // Background rectangle for the title and controls — improves readability against the background image
+  fill(0, 0, 0, 120);
+  rect(width / 2 - 220, height / 2 - 150, 440, 300, 10);
+
   // Title
   fill(255);
   textAlign(CENTER);
@@ -375,7 +394,7 @@ function drawStartScreen() {
   text("BLOB BRAWL", width / 2, height / 2 - 60);
 
   // Subtitle
-  fill(160);
+  fill(190);
   textSize(18);
   text("First to land 3 hits wins", width / 2, height / 2 - 20);
 
@@ -398,6 +417,10 @@ function drawStartScreen() {
 // A semi-transparent overlay sits on top of the arena.
 // ------------------------------------------------------------
 function drawWinScreen() {
+  // Background rectangle for the win text and rematch prompt — improves readability against the background image
+  fill(0, 0, 0, 120);
+  rect(width / 2 - 200, height / 2 - 120, 400, 200, 10);
+
   // Semi-transparent overlay
   fill(0, 0, 0, 160);
   rect(0, 0, width, height);
@@ -528,6 +551,20 @@ function drawFightHUD() {
 // This is an important distinction — keyPressed() fires once
 // per keypress, keyIsDown() fires every frame the key is held.
 // ============================================================
+function mousePressed() {
+  if (gameState === STATE_START && !startScreenMusicStarted) {
+    startScreenMusic.loop();
+    startScreenMusicStarted = true;
+  }
+}
+
+function touchStarted() {
+  if (gameState === STATE_START && !startScreenMusicStarted) {
+    startScreenMusic.loop();
+    startScreenMusicStarted = true;
+  }
+}
+
 function keyPressed() {
   // Start or rematch — only responds to ENTER
   if (keyCode === ENTER) {
