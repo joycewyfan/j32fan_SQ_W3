@@ -216,7 +216,8 @@ class Fighter {
     // Draw fist when attacking
     if (this.isAttacking) {
       fill(this.hitFlash > 0 ? color(255) : this.colour);
-      noStroke();
+      stroke(30); // Dark stroke for contrast against backgrounds
+      strokeWeight(0.5); // Added stroke to the fist
       ellipse(this.getPunchX(), this.y, 20, 20);
     }
 
